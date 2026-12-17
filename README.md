@@ -8,7 +8,7 @@ switches providers automatically when one fails, and tracks every user's usage a
 
 ## Demo video
 
-▶️ **Watch the 1-minute demo:** _add your YouTube link here_
+▶️ **Watch the 1-minute demo:** https://drive.google.com/file/d/13ByPZmkpqpeN_jJarB8ttR2tjQtpotHQ/view?usp=sharing
 
 The video shows the privacy shield, automatic fallback during an outage, the circuit breaker, daily limits
 and the live dashboard. To record your own, run `python scripts/demo.py` (see "Try it" below).

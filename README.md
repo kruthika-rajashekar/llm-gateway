@@ -1,7 +1,8 @@
 # LLM Gateway
 
 **One secure API in front of Gemini and OpenAI.** It hides Indian personal data before prompts leave your server,
-switches providers automatically when one fails, and tracks every user's usage and cost in PostgreSQL.
+switches providers automatically when one fails, and tracks every user's usage and cost in a SQL database
+(SQLite built in, PostgreSQL supported).
 
 ![LLM Gateway live dashboard](assets/dashboard.png)
 
@@ -40,7 +41,7 @@ flowchart LR
     G --> E[Restore personal data<br/>in the reply]
     O --> E
     M --> E
-    E --> F[(PostgreSQL ledger<br/>user · provider · latency · tokens · cost<br/>never the prompt)]
+    E --> F[(SQL usage ledger<br/>user · provider · latency · tokens · cost<br/>never the prompt)]
     E --> R[Response to your app]
 ```
 
@@ -78,15 +79,16 @@ Provider received:  My Aadhaar is [AADHAAR_1], PAN [PAN_1], phone [PHONE_1], ema
 - Limits are enforced safely even when many requests arrive at once (a per-user lock reserves each request's slot).
 
 ### 📊 Usage ledger and live dashboard
-- Every request is recorded in **PostgreSQL**: user, provider, model, status, response time, tokens, estimated cost,
+- Every request is recorded in a **SQL database**: user, provider, model, status, response time, tokens, estimated cost,
   how many personal values were masked, and whether fallback was used.
 - **Prompts and replies are never stored.**
 - A live dashboard at `http://127.0.0.1:8080` (built in Python, refreshes every 5 seconds) shows today's traffic,
   provider health, fallbacks, masked values, cost per user and recent requests.
 
-### 🧰 Simple to run
-- The gateway uses **only Python's standard library**. The single optional package is the PostgreSQL driver.
-- Works with **SQLite** out of the box, so you can try it with zero setup, and with **PostgreSQL** by setting one line.
+### 🧰 Simple to run, free to try
+- The gateway uses **only Python's standard library**: nothing to install.
+- Data is stored in **SQLite**, which is built into Python. The same code also runs on **PostgreSQL** by changing one line.
+- Works with Google's **free** Gemini API key. OpenAI is optional.
 
 ## Try it
 
@@ -120,7 +122,7 @@ a simulated Gemini outage with automatic fallback, the circuit breaker, and a da
 2. Open `.env` and set `GEMINI_API_KEY=your-key`. (An OpenAI key is optional and paid.)
 3. Restart `python run.py`. Gemini now answers, and the demo's fallback step switches away from it.
 
-### Use PostgreSQL
+### Optional: use PostgreSQL instead of SQLite
 
 1. Install PostgreSQL from [postgresql.org](https://www.postgresql.org/download/) and remember the password you choose.
 2. Create a database, in pgAdmin or `psql`: `CREATE DATABASE llm_gateway;`
@@ -218,13 +220,13 @@ llm-gateway/
 │   ├── privacy.py             # Aadhaar / PAN / phone / email masking + Verhoeff checksum
 │   ├── router.py              # fallback, retries and circuit breaker
 │   ├── providers.py           # Gemini, OpenAI and offline demo providers (standard library only)
-│   ├── storage.py             # PostgreSQL / SQLite: users, hashed keys, usage ledger
+│   ├── storage.py             # SQLite / PostgreSQL: users, hashed keys, usage ledger
 │   ├── pricing.py             # cost estimate from token counts
 │   ├── dashboard.py           # live dashboard page
 │   ├── server.py              # HTTP server and endpoints
 │   ├── admin.py               # command-line user management
 │   └── config.py              # settings from .env
-├── sql/schema.sql             # PostgreSQL tables
+├── sql/schema.sql             # table definitions (PostgreSQL version)
 ├── scripts/demo.py            # guided demo for the video
 └── tests/test_gateway.py      # 33 tests
 ```
@@ -239,13 +241,15 @@ llm-gateway/
 - **Why store only metadata?** A usage ledger full of customers' prompts would itself become a privacy risk.
 - **Why no web framework?** The gateway is small enough for Python's standard library, which keeps it easy to read and
   run anywhere with no setup.
+- **Why SQLite by default?** Zero setup for anyone trying the project. All queries are plain SQL, and the same code runs
+  on PostgreSQL by setting `DATABASE_URL`; the tests run on both.
 
 ## Limitations
 
 - Masking is pattern-based. It covers the four most common Indian identifiers, not names or addresses.
 - If a model rewrites a placeholder (for example `[PAN_1]` as `PAN 1`), that value can't be restored in the reply.
 - Costs are estimates from token counts and the prices in `.env`; check each provider's pricing page.
-- Limits use a lock inside one server process. Running several copies would need a shared lock (for example in PostgreSQL).
+- Limits use a lock inside one server process. Running several copies would need a shared lock and PostgreSQL.
 
 ## Ideas for next steps
 

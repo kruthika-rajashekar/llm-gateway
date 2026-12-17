@@ -52,7 +52,7 @@ class Settings:
     sqlite_path: str = str(PROJECT_ROOT / "gateway.db")
     provider_order: list = field(default_factory=lambda: ["gemini", "openai", "demo"])
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     request_timeout: float = 20.0
@@ -82,7 +82,7 @@ def get_settings() -> Settings:
         sqlite_path=os.environ.get("SQLITE_PATH", str(PROJECT_ROOT / "gateway.db")),
         provider_order=order,
         gemini_api_key=os.environ.get("GEMINI_API_KEY", "").strip(),
-        gemini_model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        gemini_model=os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip(),
         openai_api_key=os.environ.get("OPENAI_API_KEY", "").strip(),
         openai_model=os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip(),
         request_timeout=_float("REQUEST_TIMEOUT_SECONDS", 20.0),

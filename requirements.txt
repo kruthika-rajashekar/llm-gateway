@@ -1,0 +1,3 @@
+# The gateway itself uses only Python's standard library (3.10+).
+# This is needed only when you use PostgreSQL (DATABASE_URL in .env):
+psycopg[binary]>=3.1

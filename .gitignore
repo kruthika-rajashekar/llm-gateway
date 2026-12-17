@@ -1,0 +1,18 @@
+# Secrets: never upload API keys or passwords
+.env
+
+# Local database file (SQLite mode)
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
